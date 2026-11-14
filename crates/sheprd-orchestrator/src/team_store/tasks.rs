@@ -4,8 +4,11 @@ use super::{
     Author, Error, MAX_ID_BYTES, MAX_NAME_BYTES, MAX_PAGE_SIZE, MAX_TEXT_BYTES, Result, TeamStore,
     Window, ensure_author_in_team, is_member, now_stamp, parse_time, validate,
 };
-use chrono::{DateTime, Utc};
 use rusqlite::{OptionalExtension, params};
+// The task record and its status enum are defined once in `sheprd-team`; the
+// store keeps its name for the status column helpers.
+pub use sheprd_team::types::Task;
+pub use sheprd_team::types::TaskState as TaskStatus;
 
 const TASK_COUNTS_SQL: &str = "SELECT SUM(CASE WHEN status IN ('open','in_progress','blocked')
                     THEN 1 ELSE 0 END),
@@ -19,53 +22,6 @@ const TASKS_LATEST_PAGE_SQL: &str =
 const TASKS_PAGE_SQL: &str = "SELECT task_id, team_id, creator_kind, creator_id, title, brief,
                     assignee_id, status, blocker_reason, result, created_at, updated_at, sequence
              FROM tasks WHERE team_id = ?1 AND sequence > ?2 ORDER BY sequence LIMIT ?3";
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum TaskStatus {
-    Open,
-    InProgress,
-    Blocked,
-    Done,
-    Cancelled,
-}
-
-impl TaskStatus {
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Open => "open",
-            Self::InProgress => "in_progress",
-            Self::Blocked => "blocked",
-            Self::Done => "done",
-            Self::Cancelled => "cancelled",
-        }
-    }
-
-    pub fn parse(value: &str) -> Option<Self> {
-        match value {
-            "open" => Some(Self::Open),
-            "in_progress" => Some(Self::InProgress),
-            "blocked" => Some(Self::Blocked),
-            "done" => Some(Self::Done),
-            "cancelled" => Some(Self::Cancelled),
-            _ => None,
-        }
-    }
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Task {
-    pub task_id: String,
-    pub team_id: String,
-    pub creator: Author,
-    pub title: String,
-    pub brief: String,
-    pub assignee: Option<String>,
-    pub status: TaskStatus,
-    pub blocker_reason: Option<String>,
-    pub result: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
-}
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct TaskCounts {

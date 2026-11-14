@@ -4,7 +4,6 @@ use super::{
     Author, Error, MAX_ID_BYTES, MAX_PAGE_SIZE, MAX_TEXT_BYTES, Result, TeamStore, Window,
     ensure_author_in_team, now_stamp, parse_time, validate,
 };
-use chrono::{DateTime, Utc};
 use rusqlite::{OptionalExtension, params};
 
 const FINDINGS_LATEST_PAGE_SQL: &str =
@@ -15,44 +14,10 @@ const FINDINGS_PAGE_SQL: &str = "SELECT finding_id, team_id, author_kind, author
                     description, evidence, confidence, supersedes, created_at, sequence
              FROM findings WHERE team_id = ?1 AND sequence > ?2 ORDER BY sequence LIMIT ?3";
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Confidence {
-    Low,
-    Medium,
-    High,
-}
-
-impl Confidence {
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Low => "low",
-            Self::Medium => "medium",
-            Self::High => "high",
-        }
-    }
-
-    pub fn parse(value: &str) -> Option<Self> {
-        match value {
-            "low" => Some(Self::Low),
-            "medium" => Some(Self::Medium),
-            "high" => Some(Self::High),
-            _ => None,
-        }
-    }
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Finding {
-    pub finding_id: String,
-    pub team_id: String,
-    pub author: Author,
-    pub task_id: Option<String>,
-    pub description: String,
-    pub evidence: String,
-    pub confidence: Confidence,
-    pub supersedes: Option<String>,
-    pub created_at: DateTime<Utc>,
-}
+// The finding record and its confidence level are defined once in
+// `sheprd-team`; the store keeps its name for the confidence column.
+pub use sheprd_team::types::ConfidenceLevel as Confidence;
+pub use sheprd_team::types::Finding;
 
 impl TeamStore {
     #[allow(clippy::too_many_arguments)]

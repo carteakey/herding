@@ -1,5 +1,8 @@
 //! Team membership, bulletin, task board, and finding operations carried over the app control socket.
 use serde::{Deserialize, Serialize};
+// The task, delivery, and confidence enums are defined once in `sheprd-team`;
+// the wire keeps its names and serde spellings through these re-exports.
+pub use sheprd_team::types::{ConfidenceLevel, DeliveryState, TaskState};
 
 /// Maximum UTF-8 byte lengths. The server must enforce these at the handler
 /// boundary; serde intentionally keeps the protocol structs straightforward.
@@ -233,24 +236,6 @@ pub struct BulletinEntry {
     pub delivery_state: DeliveryState,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum DeliveryState {
-    NotMentioned,
-    Pending,
-    Acknowledged,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum TaskState {
-    Open,
-    InProgress,
-    Blocked,
-    Done,
-    Cancelled,
-}
-
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TaskInfo {
@@ -268,14 +253,6 @@ pub struct TaskInfo {
     pub created_at: String,
     /// Last lifecycle transition time as RFC 3339 with milliseconds.
     pub updated_at: String,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum ConfidenceLevel {
-    Low,
-    Medium,
-    High,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

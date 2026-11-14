@@ -9161,6 +9161,7 @@ dependencies = [
  "sheprd-client",
  "sheprd-github",
  "sheprd-remote-control",
+ "sheprd-team",
  "tempfile",
  "thiserror 2.0.21",
  "tracing",
@@ -9413,6 +9414,7 @@ dependencies = [
  "sheprd-credentials",
  "sheprd-github",
  "sheprd-remote",
+ "sheprd-team",
  "tempfile",
  "thiserror 2.0.21",
  "tracing",
@@ -9556,6 +9558,19 @@ dependencies = [
  "serde_json",
  "sheprd-backend",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "sheprd-team"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "tracing",
+ "uuid",
 ]
 
 [[package]]

@@ -14,6 +14,8 @@ sheprd-client.workspace = true
 sheprd-github.workspace = true
 # The remote control daemon's status and device types, never its server.
 sheprd-remote-control.workspace = true
+# The team record types, without the store (no rusqlite on the wire).
+sheprd-team = { default-features = false, workspace = true }
 serde.workspace        = true
 serde_json.workspace   = true
 # Only for `test-support`: its socket addresses live in private temporary directories.

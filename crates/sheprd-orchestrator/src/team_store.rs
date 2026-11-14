@@ -18,6 +18,11 @@ pub use mentions::{HostContext, extract_at_tokens, resolve_member_ref, resolve_r
 pub use prefix::MIN_ID_PREFIX_CHARS;
 pub use tasks::{ISSUE_DETAILS_LIMIT, IssueSnapshot, IssueSyncKind, Task, TaskCounts, TaskStatus};
 pub use watch::{IssueWatch, MAX_WATCHES, REPO_WATCH};
+// The shared record types are defined once in `sheprd-team`; the store and
+// its callers keep their names through these re-exports.
+pub use sheprd_team::types::{
+    Acknowledgement, Author, Member, Post, RecipientStatus, SessionTarget, Team,
+};
 
 use chrono::{DateTime, SecondsFormat, Utc};
 use rusqlite::{CachedStatement, Connection, OptionalExtension, params};
@@ -137,64 +142,11 @@ pub type Result<T> = std::result::Result<T, Error>;
 
 use prefix::resolve_id_prefix;
 
-#[derive(Clone, Debug, Hash, PartialEq, Eq)]
-pub struct SessionTarget {
-    pub host: String,
-    pub session: String,
-    pub workspace: Option<String>,
-    pub pane: Option<String>,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Member {
-    pub member_id: String,
-    pub display_name: String,
-    pub target: SessionTarget,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Team {
-    pub team_id: String,
-    pub name: String,
-    pub supervisor: Member,
-    pub members: Vec<Member>,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Post {
-    pub post_id: String,
-    pub team_id: String,
-    pub author: Author,
-    pub reply_to: Option<String>,
-    pub body: String,
-    pub mentions: Vec<String>,
-    pub created_at: DateTime<Utc>,
-}
-
 /// Selection at creation time. `All` is resolved to a persisted snapshot.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Recipients {
     All,
     Explicit(Vec<String>),
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Author {
-    Human { user_id: String },
-    Member { member_id: String },
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Acknowledgement {
-    pub post_id: String,
-    pub recipient_id: String,
-    pub acknowledged_at: DateTime<Utc>,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum RecipientStatus {
-    Pending,
-    Acknowledged(DateTime<Utc>),
 }
 
 pub struct TeamStore {
